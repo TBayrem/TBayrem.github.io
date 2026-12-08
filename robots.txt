@@ -1,0 +1,3 @@
+User-agent: *
+Allow: /
+Sitemap: https://tbayrem.github.io/sitemap.xml
