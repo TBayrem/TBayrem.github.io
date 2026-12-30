@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="de"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Plenty2Go: Versandexport automatisieren</title>
+<meta name="description" content="Java-Werkzeug, das Bestellexporte aus Plentymarkets in XML-Importdateien für einen Paketdienst umwandelt. Hier als Prototyp im Browser.">
+<style>
+:root{--bg:#fafaf7;--fg:#1d2327;--mut:#5b6670;--card:#fff;--line:#dde1e5;--acc:#1f5fbf;--acc2:#e8f0fc;--ok:#1b7f4b;--warn:#b25e00;--bad:#b3261e}
+@media (prefers-color-scheme:dark){:root{--bg:#14181c;--fg:#e8ebee;--mut:#9aa6b1;--card:#1c2228;--line:#2d363e;--acc:#6aa3ff;--acc2:#1d2a3d;--ok:#4cc38a;--warn:#f0a34a;--bad:#ff8a80}}
+*{box-sizing:border-box}html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.6 system-ui,-apple-system,Segoe UI,Roboto,sans-serif}
+a{color:var(--acc)}
+header.top{position:sticky;top:0;background:var(--bg);border-bottom:1px solid var(--line);z-index:5}
+header.top nav{max-width:980px;margin:auto;padding:10px 16px;display:flex;gap:18px;flex-wrap:wrap;align-items:center}
+header.top nav b{margin-right:auto}header.top a{text-decoration:none;font-size:14px}
+.wrap{max-width:980px;margin:auto;padding:0 16px}
+.hero{padding:48px 0 28px}.hero h1{font-size:clamp(26px,4.5vw,40px);line-height:1.2;margin:0 0 10px}
+.hero p.sub{font-size:18px;color:var(--mut);margin:0 0 16px;max-width:720px}
+.badges{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:20px}.badge{background:var(--acc2);color:var(--acc);border-radius:99px;padding:3px 12px;font-size:13px}
+.btn{display:inline-block;background:var(--acc);color:#fff;border:0;border-radius:8px;padding:9px 16px;font-size:15px;text-decoration:none;cursor:pointer}
+.btn.sec{background:transparent;color:var(--acc);border:1px solid var(--acc)}
+section{padding:26px 0;border-top:1px solid var(--line)}h2{font-size:24px;margin:0 0 12px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:12px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:14px 16px}.card h3{margin:0 0 6px;font-size:16px}
+.note{border-left:4px solid var(--warn);background:var(--card);padding:10px 14px;border-radius:0 8px 8px 0;margin:12px 0}
+.proto{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:18px}
+.proto textarea{width:100%;min-height:110px;background:var(--bg);color:var(--fg);border:1px solid var(--line);border-radius:6px;padding:8px;font:13px ui-monospace,Menlo,Consolas,monospace}
+.proto button{background:var(--acc);color:#fff;border:0;border-radius:6px;padding:7px 12px;font:inherit;font-size:14px;cursor:pointer}
+.proto button.sec{background:transparent;color:var(--acc);border:1px solid var(--acc)}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin:8px 0}
+.mono{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:13px}
+pre.mono{background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:10px;overflow:auto;margin:6px 0;max-height:420px}
+.flow{display:flex;gap:8px;flex-wrap:wrap;align-items:center}.flow .card{flex:1;min-width:150px;text-align:center}
+ul.clean{padding-left:20px}footer{padding:28px 0 48px;color:var(--mut);font-size:14px;border-top:1px solid var(--line)}
+.badc{color:var(--bad)}.good{color:var(--ok)}
+</style></head><body>
+<header class="top"><nav><b>Plenty2Go</b><a href="#ueberblick">Überblick</a><a href="#prototyp">Prototyp</a><a href="#entwicklung">Entwicklung</a><a href="#unterlagen">Unterlagen</a></nav></header>
+<main class="wrap">
+<div class="hero"><h1>Plenty2Go: Versandexport automatisieren</h1>
+<p class="sub">Ein kleines Java-Werkzeug aus meiner Werkstudentenzeit bei NatureHolic: Es wandelt Bestellexporte aus dem Shopsystem Plentymarkets in XML-Importdateien für einen Paketdienst um und spart so das Abtippen jeder Sendung.</p>
+<div class="badges"><span class="badge">Werkstudent 2021</span><span class="badge">Java · Swing · DOM/XML</span><span class="badge">Prozessautomatisierung</span></div>
+<a class="btn" href="#prototyp">Prototyp ausprobieren</a> <a class="btn sec" href="https://github.com/TBayrem/Plenty2Go">Code auf GitHub</a></div>
+<section id="ueberblick"><h2>Das Problem</h2>
+<p>Jede Bestellung musste von Hand in das Buchungsportal des Paketdienstes übertragen werden: Name, Adresse, Telefon, E-Mail, Abholzeit. Bei Lebendtierversand zählt jede Minute, und Tippfehler führen zu Rückläufern. Plentymarkets kann Bestellungen als CSV exportieren, der Paketdienst kann XML importieren. Plenty2Go verbindet beides.</p>
+<div class="flow" style="margin-top:14px"><div class="card"><h3>1. CSV-Export</h3>aus Plentymarkets in den Ordner <span class="mono">Eingang</span></div><div class="card"><h3>2. Überwachen</h3>alle zwei Sekunden prüft das Programm den Ordner</div><div class="card"><h3>3. Umwandeln</h3>Spalten werden den XML-Feldern zugeordnet</div><div class="card"><h3>4. Import</h3>XML in <span class="mono">Ausgang</span>, CSV wird archiviert</div></div></section>
+<section id="prototyp"><h2>Prototyp: CSV-Zeile in Importdatei umwandeln</h2>
+<p>Das Beispiel ist erfunden. Die Feldzuordnung entspricht dem Code in <span class="mono">GoFile.java</span>: Spalte 1+2 Name, 4 Straße, 5 Hausnummer, 6 PLZ, 7 Ort, 8 Land, 9 E-Mail, 10 Telefon. Die erste Zeile ist die Kopfzeile.</p>
+<div class="proto"><textarea id="csv">Auftrag;Vorname;Nachname;Firma;Strasse;Hausnr;PLZ;Ort;Land;Email;Telefon
+100231;Anna;Beispiel;;Lindenweg;12;68161;Mannheim;DE;anna@example.com;1701234567
+100232;Jonas;Muster;;Am Markt;3a;67547;Worms;DE;jonas@example.com;1609876543</textarea>
+<div class="row"><button id="go">Umwandeln</button><button class="sec" id="dl">XML herunterladen</button><span id="info" class="mono"></span></div>
+<pre class="mono" id="out"></pre></div>
+<div class="note">Die Browser-Version ist eine Nachbildung zur Veranschaulichung. Absenderdaten sind Platzhalter; im echten Werkzeug kommen sie aus <span class="mono">absender.properties</span>, die nicht im Repository liegt.</div></section>
+<section id="entwicklung"><h2>Vom Prototyp zum Werkzeug</h2>
+<div class="grid"><div class="card"><h3>Erste Fassung</h3>Eine Klasse mit SwingWorker, Start/Stopp-Knopf und allen Daten fest im Code (<span class="mono">prototype/ADD.java</span>)</div>
+<div class="card"><h3>Aufteilung</h3>Getrennte Klassen für Lesen (<span class="mono">PlentyFile</span>), Schreiben (<span class="mono">GoFile</span>) und Steuerung (<span class="mono">App</span>)</div>
+<div class="card"><h3>Überarbeitung</h3>Absenderdaten in eine Konfigurationsdatei, Archivordner und Fehlerkennzeichnung, keine kompilierten Dateien mehr im Repository</div>
+<div class="card"><h3>Nächster Schritt</h3>Zuordnung über die Kopfzeile statt fester Spaltennummern, damit Änderungen am Export nichts zerbrechen</div></div></section>
+<section id="unterlagen"><h2>Unterlagen</h2><ul class="clean"><li><a href="https://github.com/TBayrem/Plenty2Go">Repository auf GitHub</a> mit README und Bauanleitung</li><li><a href="https://tbayrem.github.io/">Portfolio</a></li></ul></section>
+</main>
+<footer><div class="wrap">Bayrem Trabelsi · M.Sc. Wirtschaftsinformatik, Hochschule Worms · <a href="https://github.com/TBayrem">github.com/TBayrem</a><br>Alle Berechnungen laufen im Browser, es werden keine Daten gesendet.</div></footer>
+<script>
+const esc=s=>String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+const ABS={KDNR:'KUNDENNUMMER',Username:'versand@example.com',AbsFirma:'Absenderfirma',AbsStrasse:'Musterstraße 1',AbsLKZ:'DE',AbsPLZ:'00000',AbsOrt:'Musterstadt'};
+let xml='';
+function rec(d,datum){const f={...ABS,EmpfFirma:d[1]+' '+d[2],EmpfName:'#NBZ '+d[10],EmpfTelLand:'0',EmpfTel:'0'+d[10],EmpfEmail:d[9],EmpfStrasse:d[4],EmpfHnr:d[5],EmpfLKZ:d[8],EmpfPLZ:d[6],EmpfOrt:d[7],AbholZeitVon:'18:00',AbholZeitBis:'19:00',AbholDatum:datum,KZSelbstAnl:'0',AnzahlPack:'1',Gewicht:'1.40',Inhalt:'Ware',Service:'0'};
+return '  <GAImportRecord>\n'+Object.entries(f).map(([k,v])=>'    <'+k+'>'+esc(v)+'</'+k+'>').join('\n')+'\n  </GAImportRecord>'}
+function go(){const lines=document.getElementById('csv').value.trim().split(/\r?\n/).slice(1).filter(Boolean);const info=document.getElementById('info');
+const bad=lines.filter(l=>l.split(';').length<11);if(!lines.length||bad.length){info.innerHTML='<span class="badc">Jede Zeile braucht mindestens 11 Spalten, getrennt durch Semikolon.</span>';document.getElementById('out').textContent='';xml='';return}
+const t=new Date(),datum=String(t.getDate()).padStart(2,'0')+'.'+String(t.getMonth()+1).padStart(2,'0')+'.'+t.getFullYear();
+xml='<?xml version="1.0" encoding="UTF-8"?>\n<ABC>\n'+lines.map(l=>rec(l.split(';'),datum)).join('\n')+'\n</ABC>';
+document.getElementById('out').textContent=xml;info.innerHTML='<span class="good">'+lines.length+' Sendung(en) umgewandelt</span>'}
+document.getElementById('go').onclick=go;
+document.getElementById('dl').onclick=()=>{if(!xml)go();if(!xml)return;const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([xml],{type:'application/xml'}));a.download='versand_import.xml';a.click()};
+go();
+</script></body></html>
